@@ -6,6 +6,9 @@ export const W = {
     fail: 'Chess.com did not answer. Try again in a moment, or paste the game below.', stale: 'Chess.com did not answer. These are the games from last time.',
     of: n => `Games of ${n}`, change: 'Change name', more: 'Show more', older: 'Load older games', late: 'New games can take a while to appear.',
     wdl: ['W', 'D', 'L'], ends: ['Won', 'Draw', 'Lost'], kinds: { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', daily: 'Daily' },
+    all: 'Analyze all games', many: 'How many games?', every: 'All', begin: 'Start', stop: 'Stop', go: (i, n, left) => `Game ${i} of ${n}${left ? `, ${left}` : ''}`, left: m => m < 1 ? 'less than a minute left' : `about ${m} min left`, fetch: 'Loading games …', open: 'You can use the rest of the site in the meantime. Keep this page open; if you stop, it goes on from there next time.',
+    done: n => n === 1 ? '1 game analyzed' : `${n} games analyzed`, acc: 'Accuracy', foe: 'Opponents', rate: 'Game rating', tally: (w, d, l) => `${w} won, ${d} drawn, ${l} lost`, per: 'Details per game', phases: 'Accuracy by phase', openings: 'Your openings', times: n => n === 1 ? '1 game' : `${n} games`, points: 'Score',
+    broke: 'The engine stopped. Try again, it goes on from here.', quick: 'Quick analysis.', deeper: 'Analyze this game thoroughly',
     keep: 'Keep it on your phone', ios: 'In Safari, open the Share menu (on newer iPhones behind •••) and choose “Add to Home Screen”. Start from that icon before you play: Safari can delete progress in the browser after seven days without a visit.',
     android: 'Put it on your Home Screen and open it like an app.', add: 'Add to Home Screen', close: 'Close',
     privacy: 'Privacy', about: [
@@ -20,6 +23,9 @@ export const W = {
     fail: 'Chess.com antwortet nicht. Versuch es gleich noch einmal oder füge die Partie unten ein.', stale: 'Chess.com antwortet nicht. Das sind die Partien vom letzten Mal.',
     of: n => `Partien von ${n}`, change: 'Name ändern', more: 'Mehr zeigen', older: 'Ältere Partien laden', late: 'Neue Partien erscheinen manchmal erst nach einer Weile.',
     wdl: ['S', 'R', 'N'], ends: ['Gewonnen', 'Remis', 'Verloren'], kinds: { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Schnellschach', daily: 'Fernschach' },
+    all: 'Alle Partien analysieren', many: 'Wie viele Partien?', every: 'Alle', begin: 'Starten', stop: 'Anhalten', go: (i, n, left) => `Partie ${i} von ${n}${left ? `, ${left}` : ''}`, left: m => m < 1 ? 'noch unter einer Minute' : `noch etwa ${m} min`, fetch: 'Partien werden geladen …', open: 'Den Rest der Website kannst du so lange weiter benutzen. Lass die Seite offen; wenn du anhältst, geht es beim nächsten Mal dort weiter.',
+    done: n => n === 1 ? '1 Partie analysiert' : `${n} Partien analysiert`, acc: 'Genauigkeit', foe: 'Gegner', rate: 'Partiewertung', tally: (w, d, l) => `${w} gewonnen, ${d} remis, ${l} verloren`, per: 'Details pro Partie', phases: 'Genauigkeit nach Phase', openings: 'Deine Eröffnungen', times: n => n === 1 ? '1 Partie' : `${n} Partien`, points: 'Punkte',
+    broke: 'Die Engine hat angehalten. Versuch es noch einmal, es geht hier weiter.', quick: 'Schnelle Analyse.', deeper: 'Diese Partie gründlich analysieren',
     keep: 'Behalte es auf dem Handy', ios: 'Öffne in Safari das Teilen-Menü (auf neueren iPhones hinter •••) und wähle „Zum Home-Bildschirm“. Starte am besten gleich von dort: Safari kann Fortschritt im Browser nach sieben Tagen ohne Besuch löschen.',
     android: 'Leg es auf den Startbildschirm und öffne es wie eine App.', add: 'Zum Startbildschirm', close: 'Schließen',
     privacy: 'Datenschutz', about: [

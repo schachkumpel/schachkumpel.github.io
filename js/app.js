@@ -1,7 +1,7 @@
 import { readPgn } from './pgn.js';
 import { split, owner, library } from './games.js';
 import { installer } from './install.js';
-import { W } from './words.js';
+import { W as SITE } from './words.js';
 import { Openings } from './openings.js';
 import { review, price, given, CLASSES, points, scoreOf, finalScore } from './review.js';
 import { explain } from './coach.js';
@@ -97,7 +97,7 @@ function settings() {
     <div class="f"><h2>${t.shown}</h2>${CHECKS.map(k => `<label class="ck"><input type="checkbox" id="p-${k}" ${prefs[k] ? 'checked' : ''}>${t[k]}</label>`).join('')}</div>
     <div class="f"><h2>${t.depth}</h2><div class="seg" id="p-depth"></div><small>${t.depthHint[prefs.depth]}</small></div>
     <div id="tip2" hidden></div>
-    <details id="privacy"><summary>${W[prefs.lang].privacy}</summary><div>${W[prefs.lang].about.map(x => `<p>${esc(x)}</p>`).join('')}</div></details>
+    <details id="privacy"><summary>${SITE[prefs.lang].privacy}</summary><div>${SITE[prefs.lang].about.map(x => `<p>${esc(x)}</p>`).join('')}</div></details>
     <details id="about" ${about ? 'open' : ''}><summary>${t.about2}</summary><div>${t.howText(SAMPLE).map(x => `<p>${esc(x)}</p>`).join('')}<p>${t.credit}, <a href="https://github.com/nmrugg/stockfish.js">${t.source}</a>. ${t.names}.</p></div></details></div>`;
   seg($('s-lang'), [T.en.lang, T.de.lang], prefs.lang === 'de' ? 1 : 0, i => setLang(i ? 'de' : 'en'));
   seg($('p-depth'), t.depths, prefs.depth, i => { prefs.depth = i; keep(); texts(); });
@@ -161,10 +161,11 @@ function choose(many) {
   box.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 // One game out of several. What was analyzed before opens at once.
-async function openText(text, focus) {
-  const g = readPgn(text)[0], view = focus ? { focus } : {}; if (!g) return message(t.err.none);
+async function openText(text, focus, id, quick) {
+  const g = readPgn(text)[0], view = focus ? { focus, id } : {}; if (!g) return message(t.err.none);
   const old = store.get('games', []).find(x => x.id === gameId(g));
   if (old) try { await openings(); return show(g, unpack(old.ev), old.pgn, false, view); } catch { /* analyze it again */ }
+  if (quick?.length === g.positions.length) try { await openings(); return show(g, unpack(quick), text, false, { ...view, quick: true }); } catch { /* analyze it again */ }
   begin(g, text, view);
 }
 
@@ -272,6 +273,8 @@ function show(g, evals, text, example, view = {}) {
     p.rating = gameRating({ moves: S.rev.moves.filter(m => m.side === side), elo: elo(side), opponent: elo(-side), site: `${g.tags.Site || ''} ${g.tags.Link || ''}` });
   }
   const own = n => n && (n === prefs.me || n === T.en.bt.you || n === T.de.bt.you);
+  S.again = view.quick ? () => begin(g, text, { focus: view.focus, id: view.id }) : null;
+  if (view.id && !view.quick && !example) mine.learn(view.id, g, S.rev);
   S.focus = view.focus ?? (example ? 0 : own(g.tags.White) ? 1 : own(g.tags.Black) ? -1 : 0);
   S.flip = S.focus < 0;
   if (view.ply) S.ply = Math.min(view.ply, g.moves.length);
@@ -319,7 +322,7 @@ function report() {
   const pro = mistakes().length;
   const moments = pickMoments();
   $('report').innerHTML = `
-    ${S.example ? `<p class="note">${t.exampleLine}</p>` : `<p class="note"><button type="button" class="link again">${t.newGame}</button></p>`}
+    ${S.example ? `<p class="note">${t.exampleLine}</p>` : `<p class="note"><button type="button" class="link again">${t.newGame}</button></p>${S.again ? `<p class="note">${SITE[prefs.lang].quick} <button type="button" class="link" id="deeper">${SITE[prefs.lang].deeper}</button></p>` : ''}`}
     <div class="duo hero">${king}<div class="cols">${half(1, W)}${half(-1, B)}</div><div class="res"><b>${rw}</b><b>${rb}</b></div></div>
     <p class="sum"><b>${esc(end)}.</b> ${esc(summaryText(prefs.lang, { wAcc: W.accuracy ?? 0, bAcc: B.accuracy ?? 0, decided: g.result === '1-0' || g.result === '0-1', last: rev.white.at(-1), edge: Math.max(...rev.white.map(x => Math.abs(x - 0.5))), turn: turn && { no: no(turn.ply).trim() + ' ', san: g.moves[turn.ply].san, state: stateText(prefs.lang, turn.white) } }))}</p>
     <div class="as"><span id="asLabel">${t.focus}</span><div class="seg" id="as" role="group" aria-labelledby="asLabel"></div></div>
@@ -336,6 +339,7 @@ function report() {
   if (g.clocks) times($('time'), g.moves, { name: t.time, of: i => `${no(i).trim()} ${say(g.moves[i].san)}: ${span(g.moves[i].spent)}`, color: i => KEY.includes(rev.moves[i].cls) ? `var(--${rev.moves[i].cls})` : 'var(--mid)' }, jump);
   $('start').onclick = () => { tab('board'); go(0); if (!wide()) scrollTo(0, tabsTop()); };
   $('practice').onclick = () => { tab('board'); startTasks(mistakes(), 0); if (!wide()) scrollTo(0, tabsTop()); };
+  if (S.again) $('deeper').onclick = S.again;
   $('copy').onclick = copyPgn;
   if (downloads) { $('save').hidden = false; $('save').onclick = savePgn; }
 }
@@ -627,7 +631,7 @@ async function attempt(uci) {
 board = new Board($('board'), uci => { if (S.task) attempt(uci); else explore(uci); });
 pz = trainer({ $, esc, store, prefs, band, t: () => t, inks: () => inks, engine: engineLive, toTop });
 bt = arena({ $, esc, store, prefs, band, seg, keep, t: () => t, inks: () => inks, book: openings, toTop, analyze(text, side) { const g = readPgn(text)[0]; if (g) begin(g, text, { focus: side }); } });
-mine = library({ $, esc, store, prefs, open: openText });
+mine = library({ $, esc, store, prefs, open: openText, openings, pack, badge, busy: () => document.body.dataset.view === 'busy' });
 tip = installer({ $, store, prefs });
 $('form').onsubmit = e => { e.preventDefault(); $('pgn').blur(); take($('pgn').value); };
 $('pick').onclick = () => $('file').click();

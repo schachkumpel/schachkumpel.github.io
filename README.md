@@ -3,6 +3,7 @@
 Your chess buddy, in English and German: https://schachkumpel.github.io/
 
 - Review games: type in a Chess.com username or paste a PGN
+- Analyze all your games at once and see your averages
 - Puzzles that adapt to your level
 - Seven bots to play against
 

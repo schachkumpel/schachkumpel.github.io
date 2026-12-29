@@ -453,3 +453,13 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .hsc .x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #settings .hsc{margin:0 0 14px;padding-right:14px;background:var(--fill)}
 .top .tag{font-size:15px;color:#ffffffc8;white-space:nowrap}
+.quiet.wide{width:100%;margin:6px 0 12px}
+.job{margin:6px 0 14px;padding:12px 14px 14px;border-radius:12px;background:var(--paper)}#mine .job p{font-weight:600}
+.job small{display:block;padding:8px 0 10px;font-size:14px;color:var(--soft)}
+.track{height:8px;margin-top:8px;border-radius:4px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.pickn{display:flex;gap:8px;padding-top:10px}.pickn button{flex:1;height:46px;background:var(--deep);color:#fff;font-weight:600;white-space:nowrap}
+.all{margin:6px 0 14px;padding:12px 14px;border-radius:12px;background:var(--paper)}.all h3{font:600 18px/1.2 var(--display)}.all>p{padding-top:2px;font-size:15px;color:var(--soft)}.all h4{margin:0;padding:14px 0 2px;font-size:15px}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 0 4px;font-size:14px;color:var(--soft)}.big3 b{display:block;font:600 30px/1.1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.all summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.all summary::before{content:"▸";padding-right:8px}.all details[open] summary::before{content:"▾"}
+.per>div{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.per span{flex:1}.per small{display:block;font-size:14px;color:var(--soft)}.per b{font-variant-numeric:tabular-nums}
+#mine .list span{flex:1}#mine .list em{font:600 17px var(--display);font-variant-numeric:tabular-nums}
