@@ -1,6 +1,7 @@
 import { readPgn } from './pgn.js';
 import { split, owner, library } from './games.js';
 import { installer } from './install.js';
+import { pill } from './summary.js';
 import { W as SITE } from './words.js';
 import { Openings } from './openings.js';
 import { review, price, given, CLASSES, points, scoreOf, finalScore } from './review.js';
@@ -224,10 +225,28 @@ function remember(g, text, evals) {
   while (list.length && !store.set('games', list)) list.pop();
   recent();
 }
+// Accuracy and game rating of both sides, for the list of the last games
+const marks = rev => [1, -1].map(k => rev.players[k].accuracy).concat([1, -1].map(k => rev.players[k].rating ?? null));
+function noteDown(id, rev) { const l = store.get('games', []), x = l.find(x => x.id === id), m = marks(rev); if (!x || String(x.s) === String(m)) return; x.s = m; store.set('games', l); recent(); }
+// Games from before these numbers were kept: they come from the engine's lines that are still there
+function fillIn() {
+  const l = store.get('games', []); if (l.every(x => x.s)) return;
+  for (const x of l) if (!x.s) try {
+    const g = readPgn(x.pgn)[0], rev = review(g, unpack(x.ev), book), e = k => { const v = parseInt(g.tags[k > 0 ? 'WhiteElo' : 'BlackElo'], 10); return v > 0 ? v : null; };
+    for (const k of [1, -1]) rev.players[k].rating = gameRating({ moves: rev.moves.filter(m => m.side === k), elo: e(k), opponent: e(-k), site: `${g.tags.Site || ''} ${g.tags.Link || ''}` });
+    x.s = marks(rev);
+  } catch { x.s = [null, null, null, null]; }
+  store.set('games', l); recent();
+}
+// Both players below each other, each with accuracy and game rating
+function lastGame(x, i) {
+  const won = { '1-0': 1, '0-1': -1 }[x.r], s = x.s, row = (side, name, k) => `<i class="sk-co ${side > 0 ? 'w' : 'b'}"></i><span class="nm${won === side ? ' won' : ''}">${esc(name)}</span>${s ? `${pill(s[k], pct, t.accuracy)}<em class="sk-rt"><span class="sk-vh">${t.rating} </span>${s[k + 2] ?? '–'}</em>` : '<em></em><em></em>'}`;
+  return `<button type="button" data-i="${i}" class="sk-last">${row(1, x.w || t.white, 0)}${row(-1, x.b || t.black, 1)}<small>${esc([x.r, t.nMoves(Math.ceil(x.n / 2)), /^\?/.test(x.d) ? '' : x.d].filter(Boolean).join(', '))}</small></button>`;
+}
 function recent() {
   const list = store.get('games', []), box = $('recent');
   box.hidden = !list.length;
-  box.innerHTML = `<h3>${t.recent}</h3><div class="list">${list.map((x, i) => `<div><button type="button" data-i="${i}">${esc(x.w || t.white)} – ${esc(x.b || t.black)} ${esc(x.r || '')}<small>${esc([/^\?/.test(x.d) ? '' : x.d, t.nMoves(Math.ceil(x.n / 2))].filter(Boolean).join(', '))}</small></button><button type="button" class="icon" data-x="${i}" aria-label="${t.remove}">${icon('close')}</button></div>`).join('')}</div>`;
+  box.innerHTML = `<div class="sk-top"><h3>${t.recent}</h3><div class="sk-cols" aria-hidden="true"><span>${SITE[prefs.lang].colAcc}</span><span>${SITE[prefs.lang].colRate}</span></div></div><div class="list">${list.map((x, i) => `<div>${lastGame(x, i)}<button type="button" class="icon" data-x="${i}" aria-label="${t.remove}">${icon('close')}</button></div>`).join('')}</div>`;
   box.onclick = async e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.x) { const l = store.get('games', []); l.splice(+b.dataset.x, 1); store.set('games', l); recent(); return; }
@@ -272,6 +291,7 @@ function show(g, evals, text, example, view = {}) {
     const p = S.rev.players[side];
     p.rating = gameRating({ moves: S.rev.moves.filter(m => m.side === side), elo: elo(side), opponent: elo(-side), site: `${g.tags.Site || ''} ${g.tags.Link || ''}` });
   }
+  noteDown(gameId(g), S.rev);
   const own = n => n && (n === prefs.me || n === T.en.bt.you || n === T.de.bt.you);
   S.again = view.quick ? () => begin(g, text, { focus: view.focus, id: view.id }) : null;
   if (view.id && !view.quick && !example) mine.learn(view.id, g, S.rev);
@@ -631,7 +651,7 @@ async function attempt(uci) {
 board = new Board($('board'), uci => { if (S.task) attempt(uci); else explore(uci); });
 pz = trainer({ $, esc, store, prefs, band, t: () => t, inks: () => inks, engine: engineLive, toTop });
 bt = arena({ $, esc, store, prefs, band, seg, keep, t: () => t, inks: () => inks, book: openings, toTop, analyze(text, side) { const g = readPgn(text)[0]; if (g) begin(g, text, { focus: side }); } });
-mine = library({ $, esc, store, prefs, open: openText, openings, pack, badge, busy: () => document.body.dataset.view === 'busy' });
+mine = library({ $, esc, store, prefs, open: openText, openings, pack, unpack, badge, busy: () => document.body.dataset.view === 'busy' });
 tip = installer({ $, store, prefs });
 $('form').onsubmit = e => { e.preventDefault(); $('pgn').blur(); take($('pgn').value); };
 $('pick').onclick = () => $('file').click();
@@ -691,10 +711,6 @@ async function start(data) {
     const g = readPgn(data.pgn)[0];
     if (g) { try { await openings(); show(g, unpack(data.ev), data.pgn, false, data); return; } catch { /* fall through to the example */ } }
   }
-  try {
-    const x = await fetch('data/example.json').then(r => r.json()), g = readPgn(x.pgn)[0];
-    if (document.body.dataset.view === 'start' && !S.game) show(g, unpack(x.ev), x.pgn, x, { ply: x.ply });
-  } catch (e) { console.error(e); $('wait').hidden = true; }
-  openings().catch(() => {});
+  home(); openings().then(fillIn, () => {});
 }
 start({});
