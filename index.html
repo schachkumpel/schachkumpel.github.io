@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Schachkumpel</title>
+<meta name="description" content="Free chess game review: type in a Chess.com username or paste a game. With puzzles and bots, in English and German.">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" id="theme" content="#0e4a50">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<meta name="apple-mobile-web-app-title" content="Schachkumpel">
+<meta property="og:title" content="Schachkumpel, your chess buddy">
+<meta property="og:description" content="Review your Chess.com games, solve puzzles and play against bots.">
+<meta property="og:url" content="https://schachkumpel.github.io/">
+<meta property="og:image" content="https://schachkumpel.github.io/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css?v=9a961759b2">
+<script type="importmap">{"imports":{"./js/analyse.js":"./js/analyse.js?v=dd873c476c","./js/app.js":"./js/app.js?v=053dc19d49","./js/board.js":"./js/board.js?v=aa5dffb8fc","./js/bots.js":"./js/bots.js?v=a5adc0ae5f","./js/chess.js":"./js/chess.js?v=ecb5d895a5","./js/coach.js":"./js/coach.js?v=858afdd2c1","./js/engine.js":"./js/engine.js?v=744d0c4b0e","./js/faces.js":"./js/faces.js?v=88b4668015","./js/games.js":"./js/games.js?v=de42b64421","./js/graph.js":"./js/graph.js?v=7d880d06c5","./js/haptics.js":"./js/haptics.js?v=c2e8ecc694","./js/i18n.js":"./js/i18n.js?v=8501445e8f","./js/icons.js":"./js/icons.js?v=0bd4cd4f5f","./js/install.js":"./js/install.js?v=529db3746b","./js/keep.js":"./js/keep.js?v=891e28ba89","./js/look.js":"./js/look.js?v=40e8318973","./js/motifs.js":"./js/motifs.js?v=9080f8df8b","./js/openings.js":"./js/openings.js?v=157538f1ab","./js/pgn.js":"./js/pgn.js?v=8b7dc00f89","./js/pieces.js":"./js/pieces.js?v=17bebd46aa","./js/play.js":"./js/play.js?v=797aa5e290","./js/rating.js":"./js/rating.js?v=87756f37ea","./js/review.js":"./js/review.js?v=df3eca4b6b","./js/skill.js":"./js/skill.js?v=cc20f37b37","./js/tactics.js":"./js/tactics.js?v=9075363f19","./js/talk.js":"./js/talk.js?v=ceae0f2837","./js/train.js":"./js/train.js?v=b56bfaf37a","./js/words.js":"./js/words.js?v=b475ef5067"}}</script>
+</head>
+<body data-view="start" data-tab="report">
+<header class="top">
+  <h1 data-t="title">Schachkumpel</h1><span class="tag" data-t="tag"></span>
+</header>
+<nav id="tabs" data-l="views" aria-label="Views">
+  <button type="button" id="tab-report" aria-pressed="true"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg></i><span class="nw" data-t="report">Report</span><span class="ww" data-t="review">Game review</span></button>
+  <button type="button" id="tab-board" aria-pressed="false"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 4h8v8H4zM12 12h8v8h-8z" fill="currentColor"/></svg></i><span data-t="board">Board</span></button>
+  <button type="button" id="tab-puzzles" aria-pressed="false"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h4.2a2.6 2.6 0 1 1 4.6 0h4.2v4.2a2.6 2.6 0 1 1 0 4.6V21h-13z"/></svg></i><span data-t="puzzles">Puzzles</span></button>
+  <button type="button" id="tab-bots" aria-pressed="false"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8.5" width="16" height="11.5" rx="3.5"/><path d="M12 8.5V4.5M9 13.5v1.7M15 13.5v1.7"/><circle cx="12" cy="3.7" r="1.1" fill="currentColor"/></svg></i><span data-t="bots">Play</span></button>
+  <button type="button" id="tab-settings" aria-pressed="false"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5l-.4-2.4H9.9L9.5 5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9A7.6 7.6 0 0 0 9.5 19l.4 2.4h4.2l.4-2.4a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg></i><span data-t="settings">Settings</span></button>
+  <button type="button" id="again" class="link again" data-t="newGame">Analyze another game</button>
+</nav>
+
+<main>
+  <section id="intake">
+    <div id="cc"></div>
+    <div id="mine" hidden></div>
+    <form id="form">
+      <div class="lab"><label for="pgn" data-t="paste">Paste your game (PGN)</label><button type="button" id="wipe" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="wipe">Clear text</span></button></div>
+      <textarea id="pgn" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 …"></textarea>
+      <button type="submit" id="run" class="main" data-t="analyze">Analyze game</button>
+      <div class="opts">
+        <div class="seg" id="depth" role="group" data-l="depth" aria-label="Analysis"></div>
+        <button type="button" id="pick" class="link" data-t="file">Open file</button>
+        <input type="file" id="file" accept=".pgn,.txt,text/plain,application/x-chess-pgn,application/octet-stream" hidden>
+      </div>
+    </form>
+    <p id="say" role="alert" hidden></p>
+    <div id="choose" hidden></div>
+    <div id="recent" hidden></div>
+    <div id="tip" hidden></div>
+  </section>
+
+  <section id="busy" hidden aria-live="polite">
+    <p><b id="busyText">Starting the engine</b><button type="button" id="stop" class="link" data-t="stop">Stop</button></p>
+    <div id="busyGraph" class="fill"></div>
+  </section>
+
+  <section id="game" hidden>
+    <p id="warn" hidden></p>
+    <div class="stage">
+      <div class="left">
+        <div class="table">
+          <div class="who" id="whoTop"></div>
+          <div class="bd"><div class="bar" id="bar" aria-hidden="true"><i></i></div><div class="board" id="board"></div></div>
+          <div class="who" id="whoBottom"></div>
+        </div>
+        <div class="ctrl" id="ctrl" role="group" data-l="moves" aria-label="Moves"></div>
+        <div class="trace" id="trace"></div>
+      </div>
+      <div class="side">
+        <div class="coach" id="coach" aria-live="polite"></div>
+        <div class="moves" id="moves"></div>
+        <div class="report" id="report"></div>
+      </div>
+    </div>
+  </section>
+  <p id="wait" class="wait">Loading …</p>
+
+  <section id="puzzles">
+    <div id="pzPage" hidden></div>
+    <div class="pz" id="pz" hidden>
+      <div class="pz-b"><div class="board" id="pzBoard"></div></div>
+      <div class="pz-s">
+        <div class="pz-top" id="pzTop"></div>
+        <div class="coach" id="pzCoach" aria-live="polite"></div>
+        <div class="pz-more" id="pzMore"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="bots">
+    <div id="btPage" hidden></div>
+    <div class="bt" id="bt" hidden>
+      <div class="bt-b"><div class="bt-f"><div class="board" id="btBoard"></div></div><div class="who" id="btYou"></div></div>
+      <div class="bt-s">
+        <div class="talk" id="btTalk"></div>
+        <div class="coach" id="btEnd" hidden></div>
+        <div class="ctrl" id="btCtrl"></div>
+        <div class="moves" id="btMoves"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings"></section>
+</main>
+
+<script type="module">import "./js/app.js";</script>
+</body>
+</html>
